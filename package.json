@@ -1,12 +1,13 @@
 {
   "name": "emerytura",
   "productName": "eMERYTURA",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "eMERYTURA – tracker inwestycji (PanRodla)",
   "author": "PanRodla",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test test/oki-core.test.js",
     "dist": "electron-builder --win portable nsis --publish never"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 # eMERYTURA
 
-Tracker inwestycji (plan rodzinny, IKE/IKZE, PPK) jako program na Windows.
+Tracker inwestycji (plan rodzinny, IKE/IKZE, PPK, OKI) jako program na Windows.
 
 ## Jak pobrać
 **Releases → latest**:
@@ -10,10 +10,11 @@ Tracker inwestycji (plan rodzinny, IKE/IKZE, PPK) jako program na Windows.
 Każda zmiana w gałęzi `main` buduje nową wersję automatycznie (zakładka **Actions**).
 
 ## Dane
-Zapisują się w profilu Windows (`%APPDATA%\eMERYTURA`), nie obok pliku EXE, więc aktualizacja ich nie kasuje. Kopię i tak rób przyciskiem eksportu w programie.
+Zapisują się w profilu Windows (`%APPDATA%\eMERYTURA`), nie obok pliku EXE, więc aktualizacja ich nie kasuje. Kopię i tak rób przyciskiem eksportu w programie. Pełną kopię, razem z OKI, pobierzesz w OKI → Ustawienia.
 
 ## Kod
-- `app/index.html` – cała aplikacja.
+- `app/index.html` – główna aplikacja.
+- `app/oki-core.js` – obliczenia OKI (testy: `npm test`), `app/oki.js` – ekran OKI.
 - `main.js` – okno programu (Electron).
 
 © PanRodla. Wszelkie prawa zastrzeżone.

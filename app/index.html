@@ -94,6 +94,49 @@
         .info-box strong { color:var(--brass); }
         #simpleToast { background:var(--panel3) !important; color:var(--fg) !important; border:1px solid var(--line); }
 
+        /* OKI */
+        select { padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--ink); color:var(--fg); max-width:100%; }
+        summary { cursor:pointer; }
+        .summary-card small, .oki-note { color:var(--muted); }
+        .oki-note { font-size:.9em; margin-top:10px; }
+        .oki-sub .tab.active { background:var(--panel3); color:var(--fg); }
+        .oki-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+        .oki-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr)); gap:12px; }
+        .oki-2 > * { min-width:0; }
+        .oki-btns { display:flex; gap:8px; flex-wrap:wrap; }
+        .oki-form { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; align-items:end; margin-bottom:12px; }
+        .oki-f { display:flex; flex-direction:column; gap:4px; font-size:.92em; }
+        .oki-f small { color:var(--muted); }
+        .oki-chk { display:inline-flex; align-items:center; gap:6px; }
+        .oki-scroll { overflow-x:auto; }
+        .oki-scroll .live-table { display:table; }
+        .oki-wide td, .oki-wide th { padding:9px 8px; white-space:nowrap; }
+        .oki-wide input:not([type=checkbox]) { min-width:84px; }
+        td.oki-btns { display:table-cell; white-space:nowrap; }
+        td.oki-btns .btn { margin-right:6px; }
+        .summary-card .value.positive { color:var(--pos); }
+        .summary-card .value.negative { color:var(--neg); }
+        .calc-row span:last-child { text-align:right; }
+        .oki-price { width:96px !important; }
+        .oki-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+        .oki-risk { padding:8px 0; border-bottom:1px solid var(--line); }
+        .oki-risk:last-child { border:none; }
+        .oki-gauge { position:relative; height:14px; background:var(--panel3); border-radius:7px; margin:12px 0; overflow:hidden; }
+        .oki-gauge div { height:100%; border-radius:7px; }
+        .oki-gauge i { position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
+        .oki-chart { margin:10px 0; max-width:820px; }
+        .oki-chart figcaption { font-weight:600; margin-bottom:6px; }
+        .oki-chart svg { width:100%; height:auto; display:block; }
+        .oki-chart svg text { fill:var(--muted); font-size:12px; }
+        .oki-legend { display:flex; gap:6px 16px; flex-wrap:wrap; font-size:.88em; color:var(--muted); margin-bottom:6px; }
+        .oki-legend.col { flex-direction:column; }
+        .oki-legend b { color:var(--fg); }
+        .oki-legend i, .oki-tip i { display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+        .oki-donut > div { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+        .oki-donut svg { width:180px; }
+        .oki-donut i { height:12px; border-radius:3px; }
+        .oki-tip { display:none; position:absolute; top:8px; pointer-events:none; background:var(--panel3); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:.86em; white-space:nowrap; z-index:2; }
+
         @media (max-width:700px) { body { padding:16px 12px; } .live-table { display:block; overflow-x:auto; } }
         @media print { body { background:white; color:black; } }
     </style>
@@ -144,6 +187,7 @@
             <button class="tab" data-tab="zonasp">💍 ŻONA S&P500</button>
             <button class="tab" data-tab="zonagold">💍 ŻONA Złoto</button>
             <button class="tab" data-tab="btc">₿ Bitcoin</button>
+            <button class="tab" data-tab="oki">💸 OKI</button>
             <button class="tab" data-tab="liveroi">📊 Live ROI</button>
             <button class="tab" data-tab="summary">📋 Podsumowanie</button>
         </div>
@@ -248,6 +292,12 @@
             <div id="btcContent" style="margin-top:16px;"></div>
         </div>
 
+        <div id="oki" class="tab-content">
+            <h2>💸 OKI HYBRID 2057</h2>
+            <p style="margin-bottom:12px; color:var(--muted);">Portfel dywidendowy do ok. 95% limitu zwolnienia, potem regularny dochód bez sprzedaży całości.</p>
+            <div id="okiContent"></div>
+        </div>
+
         <div id="liveroi" class="tab-content">
             <div class="calculation">
                 <h2>📊 Rzeczywisty ROI - Portfolio Live</h2>
@@ -267,6 +317,7 @@
 
         <div id="summary" class="tab-content">
             <div class="calculation">
+                <div id="okiOverview"></div>
                 <h2>📊 Symulacja końcowa (wiek 67)</h2>
 
                 <h3>🧔 TWOJE INWESTYCJE:</h3>
@@ -851,7 +902,7 @@
                 checkboxes: {}
             };
 
-            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            document.querySelectorAll('input[type="checkbox"]:not([data-oki])').forEach(cb => {
                 state.checkboxes[cb.id] = cb.checked;
             });
 
@@ -1289,6 +1340,7 @@
                     const roiPLN = (profit / cost) * 100;
                     
                     totalValue += currentValue;
+                    window.OKI?.noteLive(type, currentValue, cost, !!priceData.fake);
                     
                     const profitClass = profit >= 0 ? 'positive' : 'negative';
                     const currencyROIClass = roiCurrency !== null ? (roiCurrency >= 0 ? 'positive' : 'negative') : '';
@@ -1539,7 +1591,8 @@
                 version: '1.0',
                 exportDate: new Date().toISOString(),
                 appName: 'eMERYTURA',
-                purchases: purchases
+                purchases: purchases,
+                oki: window.OKI?.state()
             };
             
             const json = JSON.stringify(data, null, 2);
@@ -1614,6 +1667,8 @@
                         );
                     }
                     
+                    if (data.oki && window.OKI && confirm('Plik zawiera też dane OKI. Zastąpić nimi obecne dane OKI?')) OKI.restore(data.oki);
+
                     // Odśwież interfejs
                     updateTotal();
                     updateLiveROI();
@@ -1899,5 +1954,7 @@
             updateTotal();
         }
     </script>
+    <script src="oki-core.js"></script>
+    <script src="oki.js"></script>
 </body>
 </html>

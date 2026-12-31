@@ -26,6 +26,19 @@ ipcMain.handle('quote', async (_e, symbol) => {
            currency: m.currency, time: m.regularMarketTime * 1000, state: m.marketState || '' };
 });
 
+// daily closes + dividends for the OKI module (tax average needs a value for every day)
+ipcMain.handle('history', async (_e, symbol) => {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=2y&events=div`;
+  const res = await net.fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const r = (await res.json()).chart.result[0];
+  const day = s => new Date((s + (r.meta.gmtoffset || 0)) * 1000).toISOString().slice(0, 10);
+  const closes = {}, dividends = {}, c = r.indicators.quote[0].close || [];
+  (r.timestamp || []).forEach((s, i) => { if (c[i] > 0) closes[day(s)] = c[i]; });
+  for (const d of Object.values(r.events?.dividends || {})) dividends[day(d.date)] = d.amount;
+  return { currency: r.meta.currency, closes, dividends };
+});
+
 Menu.setApplicationMenu(null);
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => app.quit());
