@@ -2,6 +2,7 @@ name: Build EXE
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,13 +19,21 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          for s in CSPX.L VUAA.L IGLN.L NUKL.DE CCJ USDPLN=X EURPLN=X; do
+          for s in CSPX.L VUAA.L IGLN.L NUKL.DE CCJ USDPLN=X EURPLN=X ETFBDIVPL.WA ABS.WA GPW.WA NWG.WA DVL.WA KTY.WA; do
             curl -s -m 15 -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/$s?interval=1m&range=1d" \
               | python -c "import sys,json;m=json.load(sys.stdin)['chart']['result'][0]['meta'];print('$s',m['currency'],m['regularMarketPrice'],m.get('chartPreviousClose'))" | sed 's/^/::notice::/' || echo "::warning::$s FAILED"
           done
       - run: npm install
+      - run: npm test
       - run: npm run dist
-      - uses: softprops/action-gh-release@v2
+      # wersja próbna z pull requesta: do pobrania z Actions, bez zmiany wydania „najnowsza”
+      - if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eMERYTURA-wersja-probna
+          path: dist/eMERYTURA-portable.exe
+      - if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: eMERYTURA (najnowsza)
